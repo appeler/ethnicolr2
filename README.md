@@ -3,7 +3,7 @@
 [![image](https://github.com/appeler/ethnicolr2/actions/workflows/ci.yml/badge.svg)](https://github.com/appeler/ethnicolr2/actions/workflows/ci.yml)
 [![image](https://img.shields.io/pypi/v/ethnicolr2.svg)](https://pypi.org/project/ethnicolr2)
 [![Python version](https://img.shields.io/badge/dynamic/toml?url=https://raw.githubusercontent.com/appeler/ethnicolr2/main/pyproject.toml&query=$.project.requires-python&label=Python&color=green)](https://github.com/appeler/ethnicolr2)
-[![image](https://static.pepy.tech/badge/ethnicolr2)](https://pepy.tech/project/ethnicolr2)
+[![image](https://static.pepy.tech/badge/ethnicolr2)](https://pepy.tech/projects/ethnicolr2)
 [![Documentation](https://img.shields.io/badge/docs-github.io-blue)](https://appeler.github.io/ethnicolr2/)
 
 ## Project status
@@ -63,3 +63,17 @@ Rajashekar Chintalapati, Suriyan Laohaprapanon, and Gaurav Sood
 The project welcomes contributions from everyone. To maintain a welcoming
 atmosphere, contributors must abide by the [Contributor Code of
 Conduct](https://www.contributor-covenant.org/version/1/0/0/code-of-conduct/).
+
+<!-- adjacent:start -->
+
+## 🔗 Adjacent Repositories
+
+- [appeler/ethnicolr](https://github.com/appeler/ethnicolr) — Canonical package for name-based race and ethnicity estimates using Census, voter-file, and Wikipedia/Wikidata models.
+- [appeler/ethnicolor](https://github.com/appeler/ethnicolor) — Race and Ethnicity based on name using data from census, voter reg. files, etc.
+- [appeler/naampy](https://github.com/appeler/naampy) — Infer Sociodemographic Characteristics from Names Using Indian Electoral Rolls
+- [appeler/instate](https://github.com/appeler/instate) — instate: predict the state of residence from last name using the indian electoral rolls
+- [appeler/pranaam](https://github.com/appeler/pranaam) — pranaam: predict religion based on name
+
+_Powered by [Adjacent](https://github.com/gojiplus/adjacent)_
+
+<!-- adjacent:end -->
