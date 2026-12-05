@@ -23,8 +23,6 @@ from ._resources import resolve_model
 from .dataset import EthniDataset
 from .models import LSTM
 
-tqdm.pandas()
-
 # Module-level caching infrastructure
 _MODEL_CACHE: dict[str, tuple[torch.nn.Module, Any, dict[str, Any]]] = {}
 _CACHE_LOCK: Lock = Lock()
