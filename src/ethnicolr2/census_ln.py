@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from functools import cache
 from importlib.resources import as_file, files
 from typing import TYPE_CHECKING
 
@@ -27,10 +28,30 @@ CENSUS2010 = files("ethnicolr2") / "data/census/census_2010.parquet"
 CENSUS_COLS = ["pctwhite", "pctblack", "pctapi", "pctaian", "pct2prace", "pcthispanic"]
 
 
-class CensusLnData:
-    census_df: pd.DataFrame | None = None
-    census_year: int | None = None
+@cache
+def _census_table(year: int) -> pd.DataFrame:
+    """Load one Census year's surname table, indexed by upper-case name.
 
+    Each year is cached on its own and never replaced, so a lookup cannot
+    read columns from a table another thread swapped in for a different year.
+    """
+    match year:
+        case 2000:
+            resource = CENSUS2000
+        case 2010:
+            resource = CENSUS2010
+        case _:
+            raise ValueError(
+                f"Unsupported census year: {year}. Only 2000 and 2010 are supported."
+            )
+    with as_file(resource) as path:
+        census_df = pd.read_parquet(path)
+    census_df = census_df[census_df.name.notna()]
+    census_df.columns = ["name"] + CENSUS_COLS
+    return census_df.set_index("name")
+
+
+class CensusLnData:
     @classmethod
     def census_ln(
         cls, df: pd.DataFrame, lname_col: str, year: int = 2000
@@ -59,27 +80,9 @@ class CensusLnData:
 
         normalized_names = df[lname_col].str.strip().str.upper()
 
-        if cls.census_df is None or cls.census_year != year:
-            match year:
-                case 2000:
-                    resource = CENSUS2000
-                case 2010:
-                    resource = CENSUS2010
-                case _:
-                    raise ValueError(
-                        f"Unsupported census year: {year}. Only 2000 and 2010 are supported."
-                    )
-
-            with as_file(resource) as path:
-                census_df = pd.read_parquet(path)
-
-            census_df = census_df[census_df.name.notna()]
-            census_df.columns = ["name"] + CENSUS_COLS
-            cls.census_df = census_df.set_index("name")
-            cls.census_year = year
-
+        table = _census_table(year)
         for column in CENSUS_COLS:
-            df[column] = normalized_names.map(cls.census_df[column])
+            df[column] = normalized_names.map(table[column])
         return df
 
 

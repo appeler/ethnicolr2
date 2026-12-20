@@ -60,6 +60,10 @@ class FullNameLstmModel(EthnicolrModelClass):
 
         """
 
+        if full_name_col and (lname_col or fname_col):
+            raise ValueError(
+                "Provide either full_name_col or lname_col and fname_col, not both"
+            )
         work_df = df.copy()
         match (bool(lname_col and fname_col), bool(full_name_col)):
             case (True, _):
@@ -138,7 +142,13 @@ def main(
     if output is None:
         output = "pred_fl_reg_full_name.csv"
 
-    # Validate that we have the required name columns
+    if full_name_col and (first_name_col or last_name_col):
+        click.echo(
+            "Error: Provide either --full-name-col or --first-name-col and "
+            "--last-name-col, not both",
+            err=True,
+        )
+        sys.exit(1)
     if not full_name_col and not (first_name_col and last_name_col):
         click.echo(
             "Error: Must provide either --full-name-col or both --first-name-col and --last-name-col",

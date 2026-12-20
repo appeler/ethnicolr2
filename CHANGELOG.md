@@ -11,7 +11,20 @@ All notable changes to this project will be documented in this file.
   ([pytorch#210121](https://github.com/pytorch/pytorch/issues/210121)).
   A single row is now scored as two copies, which avoids that kernel
   without touching torch's process-wide backend settings. The torch pin
-  stays at 2.15.0; this keeps a later move to 2.16 safe.
+  stays at 2.15.0; this keeps a later move to 2.16 safe. A single name's
+  probabilities can differ from 0.3.3 in the seventh decimal place (for
+  example 0.7733225 to 0.7733227), from floating-point rounding in a
+  batch of two.
+- `census_ln` keeps each Census year's table separately. Two lookups for
+  different years running at the same time could swap the shared table
+  between columns and return a row mixing 2000 and 2010 percentages.
+- `pred_fl_full_name` and the `pred_fl_full_name` command reject
+  `full_name_col` given together with `lname_col` or `fname_col`. The
+  function used the first and last name columns while the command reported
+  the full-name column. A positional call such as
+  `pred_fl_full_name(df, "last", "first")` also lands here: the second
+  argument is `full_name_col`, so it scored the last name alone as a full
+  name. Name the arguments: `lname_col="last", fname_col="first"`.
 
 ### Changed
 

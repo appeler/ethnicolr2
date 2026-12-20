@@ -18,7 +18,6 @@ import unittest
 import pandas as pd
 
 from ethnicolr2 import pred_census_last_name, pred_fl_full_name, pred_fl_last_name
-from ethnicolr2.census_ln import CensusLnData
 
 
 class TestSpecificBugFixes(unittest.TestCase):
@@ -49,42 +48,6 @@ class TestSpecificBugFixes(unittest.TestCase):
         valid_categories = ["hispanic", "nh_white", "nh_black", "asian", "other"]
         self.assertIn(census_result["preds"].iloc[0], valid_categories)
         self.assertIn(florida_result["preds"].iloc[0], valid_categories)
-
-    def test_census_year_initialization_fix(self):
-        """
-        Regression test for census_year AttributeError.
-
-        BUG: CensusLnData.census_year was not properly initialized, causing AttributeError
-        FIX: Proper initialization of class variables
-
-        This test verifies census_year is properly handled during initialization.
-        """
-        df = pd.DataFrame([{"last": "smith"}])
-
-        # Reset class variables to simulate fresh import
-        original_df = CensusLnData.census_df
-        original_year = CensusLnData.census_year
-
-        try:
-            CensusLnData.census_df = None
-            CensusLnData.census_year = None
-
-            from ethnicolr2.census_ln import census_ln
-
-            # These operations should not raise AttributeError
-            result_2000 = census_ln(df, "last", 2000)
-            self.assertIn("pctwhite", result_2000.columns)
-
-            result_2010 = census_ln(df, "last", 2010)
-            self.assertIn("pcthispanic", result_2010.columns)
-
-            # Verify census_year is properly set after operations
-            self.assertEqual(CensusLnData.census_year, 2010)
-
-        finally:
-            # Restore original state
-            CensusLnData.census_df = original_df
-            CensusLnData.census_year = original_year
 
     def test_prediction_order_preservation_fix(self):
         """
@@ -280,3 +243,28 @@ class TestRegressionPrevention(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def test_a_census_lookup_keeps_its_year_when_another_year_loads_midway(
+    monkeypatch,
+):
+    # Simulates another thread finishing a 2010 lookup while a 2000 lookup is
+    # between columns; the shared table used to be swapped under it.
+    from ethnicolr2.census_ln import census_ln
+
+    names = pd.DataFrame({"last": ["smith"]})
+    expected = census_ln(names.copy(), "last", 2000)
+    original_map = pd.Series.map
+    fired = []
+
+    def map_then_load_2010(self, arg, *args, **kwargs):
+        result = original_map(self, arg, *args, **kwargs)
+        if getattr(arg, "name", None) == "pctwhite" and not fired:
+            fired.append(True)
+            census_ln(names.copy(), "last", 2010)
+        return result
+
+    monkeypatch.setattr(pd.Series, "map", map_then_load_2010)
+    actual = census_ln(names.copy(), "last", 2000)
+    assert fired
+    pd.testing.assert_frame_equal(actual, expected)
