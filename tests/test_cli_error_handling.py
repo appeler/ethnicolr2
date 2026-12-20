@@ -263,6 +263,27 @@ class TestCLIInvalidArguments(unittest.TestCase):
         # Should fail due to missing required arguments
         self.assertNotEqual(result.exit_code, 0)
 
+    def test_full_name_and_separate_columns_together_are_rejected(self):
+        """The CLI said it used the full-name column but scored first/last."""
+        output_file = self.temp_dir / "output.csv"
+        result = self.runner.invoke(
+            fl_fn_main,
+            [
+                str(self.input_file),
+                "--output",
+                str(output_file),
+                "--full-name-col",
+                "last",
+                "-l",
+                "last",
+                "-f",
+                "first",
+            ],
+        )
+        self.assertNotEqual(result.exit_code, 0)
+        self.assertIn("not both", result.output)
+        self.assertFalse(output_file.exists())
+
     def test_help_command_works(self):
         """Test that help commands work properly."""
         # Test help for each CLI

@@ -52,7 +52,7 @@ class TestFloridaModels(unittest.TestCase):
 
     def test_florida_full_name_with_both_names(self):
         """Test Florida full name model using both first and last names."""
-        result = pred_fl_full_name(self.df_fl, "last", "first")
+        result = pred_fl_full_name(self.df_fl, lname_col="last", fname_col="first")
         self.assertTrue(all(result.true_race == result.preds))
 
     def test_florida_full_name_with_combined_column(self):

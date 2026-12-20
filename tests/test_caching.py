@@ -270,7 +270,9 @@ class TestCacheIntegration(unittest.TestCase):
 
         # Test all main prediction functions
         result1 = ethnicolr2.pred_fl_last_name(test_df, "last")
-        result2 = ethnicolr2.pred_fl_full_name(test_df, "last", "first")
+        result2 = ethnicolr2.pred_fl_full_name(
+            test_df, lname_col="last", fname_col="first"
+        )
         result3 = ethnicolr2.pred_census_last_name(test_df, "last")
 
         # All should complete successfully

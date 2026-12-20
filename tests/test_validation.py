@@ -48,6 +48,18 @@ class TestInputValidation(unittest.TestCase):
             str(context.exception),
         )
 
+    def test_full_name_and_separate_columns_together_raise(self):
+        """Both column specifications used to silently prefer first/last"""
+        df = self.df_valid.copy()
+        df["fullname"] = df["last"] + " " + df["first"]
+        for kwargs in (
+            {"lname_col": "last", "fname_col": "first"},
+            {"lname_col": "last"},
+        ):
+            with self.assertRaises(ValueError) as context:
+                pred_fl_full_name(df, full_name_col="fullname", **kwargs)
+            self.assertIn("not both", str(context.exception))
+
     def test_successful_prediction_with_full_name_col(self):
         """Test successful prediction with full_name_col"""
         df_fullname = self.df_valid.copy()
