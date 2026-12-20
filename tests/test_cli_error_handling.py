@@ -278,10 +278,14 @@ class TestCLIInvalidArguments(unittest.TestCase):
                 "last",
                 "-f",
                 "first",
+                "--verbose",
             ],
         )
         self.assertNotEqual(result.exit_code, 0)
+        # The CLI must refuse before reading input, naming its own options.
+        self.assertIn("--full-name-col", result.output)
         self.assertIn("not both", result.output)
+        self.assertNotIn("Full name column:", result.output)
         self.assertFalse(output_file.exists())
 
     def test_help_command_works(self):

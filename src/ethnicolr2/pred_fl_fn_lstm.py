@@ -46,9 +46,10 @@ class FullNameLstmModel(EthnicolrModelClass):
 
         Args:
             df: Pandas DataFrame containing name columns
-            full_name_col: Column name for the full name (optional)
-            lname_col: Column name for the last name (optional)
-            fname_col: Column name for the first name (optional)
+            full_name_col: Column name for the full name. Give either this
+                or both lname_col and fname_col, not both; pass them by keyword.
+            lname_col: Column name for the last name
+            fname_col: Column name for the first name
 
         Returns:
             pd.DataFrame: Pandas DataFrame with additional columns:
@@ -60,7 +61,9 @@ class FullNameLstmModel(EthnicolrModelClass):
 
         """
 
-        if full_name_col and (lname_col or fname_col):
+        if full_name_col is not None and (
+            lname_col is not None or fname_col is not None
+        ):
             raise ValueError(
                 "Provide either full_name_col or lname_col and fname_col, not both"
             )
@@ -101,9 +104,10 @@ def pred_fl_full_name(
 
     Args:
         df: Pandas DataFrame containing name columns
-        full_name_col: Column name for full name (optional)
-        lname_col: Column name for last name (optional)
-        fname_col: Column name for first name (optional)
+        full_name_col: Column name for the full name. Give either this
+            or both lname_col and fname_col, not both; pass them by keyword.
+        lname_col: Column name for the last name
+        fname_col: Column name for the first name
 
     Returns:
         pd.DataFrame: DataFrame with predictions and probabilities
@@ -119,9 +123,9 @@ def main(
     input_file: str,
     output: str | None,
     verbose: bool,
-    full_name_col: str,
-    first_name_col: str,
-    last_name_col: str,
+    full_name_col: str | None,
+    first_name_col: str | None,
+    last_name_col: str | None,
 ) -> None:
     """Predict race/ethnicity by full name using Florida voter registration model.
 
@@ -142,7 +146,9 @@ def main(
     if output is None:
         output = "pred_fl_reg_full_name.csv"
 
-    if full_name_col and (first_name_col or last_name_col):
+    if full_name_col is not None and (
+        first_name_col is not None or last_name_col is not None
+    ):
         click.echo(
             "Error: Provide either --full-name-col or --first-name-col and "
             "--last-name-col, not both",

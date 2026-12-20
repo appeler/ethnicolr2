@@ -41,7 +41,7 @@ from ethnicolr2 import pred_fl_last_name, pred_fl_full_name
 ln_predictions = pred_fl_last_name(df, "last_name")
 
 # First + Last name (highest accuracy)
-full_predictions = pred_fl_full_name(df, "last_name", "first_name")
+full_predictions = pred_fl_full_name(df, lname_col="last_name", fname_col="first_name")
 ```
 
 **Use Cases**:

@@ -52,9 +52,11 @@ class TestInputValidation(unittest.TestCase):
         """Both column specifications used to silently prefer first/last"""
         df = self.df_valid.copy()
         df["fullname"] = df["last"] + " " + df["first"]
+        df[""] = df["first"]
         for kwargs in (
             {"lname_col": "last", "fname_col": "first"},
             {"lname_col": "last"},
+            {"fname_col": ""},
         ):
             with self.assertRaises(ValueError) as context:
                 pred_fl_full_name(df, full_name_col="fullname", **kwargs)
