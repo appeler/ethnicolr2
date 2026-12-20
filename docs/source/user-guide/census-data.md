@@ -30,35 +30,31 @@ print(census_2010)
 
 ### pred_census_last_name() - LSTM Predictions
 
-Machine learning predictions using LSTM models trained on census data:
+Machine learning predictions using an LSTM model trained on census data:
 
 ```python
 from ethnicolr2 import pred_census_last_name
 
 # LSTM-based predictions
-ml_predictions = pred_census_last_name(df, "surname", year=2010)
+ml_predictions = pred_census_last_name(df, "surname")
 print(ml_predictions)
 ```
 
-**Output columns**:
-- `race`: Predicted category (highest probability)
-- `asian`: Probability Asian
-- `black`: Probability Non-Hispanic Black
-- `hispanic`: Probability Hispanic
-- `white`: Probability Non-Hispanic White
+**Output columns** (added to your columns):
+- `preds`: Predicted category (highest probability): `nh_white`, `nh_black`,
+  `hispanic`, `asian` or `other`
+- `probs`: Dictionary of the probability for each of the five categories
+
+There is one trained census model, so `pred_census_last_name` takes no `year`.
 
 ## Census Years
 
-Both 2000 and 2010 census data are available:
+Both 2000 and 2010 census statistics are available through `census_ln`:
 
 ```python
 # Compare across census years
 census_2000 = census_ln(df, "surname", year=2000)
 census_2010 = census_ln(df, "surname", year=2010)
-
-# ML predictions for different years
-pred_2000 = pred_census_last_name(df, "surname", year=2000)
-pred_2010 = pred_census_last_name(df, "surname", year=2010)
 ```
 
 ## Practical Examples
@@ -77,21 +73,18 @@ authors_df = pd.read_csv("academic_authors.csv")
 census_stats = census_ln(authors_df, "last_name", year=2010)
 
 # Add ML predictions
-ml_predictions = pred_census_last_name(authors_df, "last_name", year=2010)
+ml_predictions = pred_census_last_name(authors_df, "last_name")
 
-# Merge results
-research_results = pd.merge(
-    authors_df,
-    census_stats[["last_name", "pctwhite", "pctblack", "pctapi", "pcthispanic"]],
-    on="last_name",
-)
-research_results = pd.merge(
-    research_results,
-    ml_predictions[["last_name", "race", "asian", "black", "hispanic", "white"]],
-    on="last_name",
+# Both functions keep your rows in order, so the results line up by position
+research_results = authors_df.assign(
+    pctwhite=census_stats["pctwhite"].to_numpy(),
+    pctblack=census_stats["pctblack"].to_numpy(),
+    pctapi=census_stats["pctapi"].to_numpy(),
+    pcthispanic=census_stats["pcthispanic"].to_numpy(),
+    preds=ml_predictions["preds"].to_numpy(),
 )
 
-print(research_results.groupby(["field", "race"]).size())
+print(research_results.groupby(["field", "preds"]).size())
 ```
 
 ### Historical Analysis
@@ -110,7 +103,7 @@ for name in names:
     row_2000 = results_2000[results_2000["last_name"] == name].iloc[0]
     row_2010 = results_2010[results_2010["last_name"] == name].iloc[0]
 
-    print(f"\\n{name}:")
+    print(f"\n{name}:")
     print(f"  Hispanic 2000: {row_2000['pcthispanic']:.1f}%")
     print(f"  Hispanic 2010: {row_2010['pcthispanic']:.1f}%")
     print(f"  Change: {row_2010['pcthispanic'] - row_2000['pcthispanic']:+.1f}%")
@@ -120,22 +113,20 @@ for name in names:
 
 ```python
 def process_census_batch(df_chunk, year=2010):
-    \"\"\"Process large datasets in batches\"\"\"
+    """Process large datasets in batches"""
     # Get both census stats and ML predictions
-    census_stats = census_ln(df_chunk, 'last_name', year=year)
-    ml_predictions = pred_census_last_name(df_chunk, 'last_name', year=year)
+    census_stats = census_ln(df_chunk, "last_name", year=year)
+    ml_predictions = pred_census_last_name(df_chunk, "last_name")
 
-    # Merge results
-    result = pd.merge(df_chunk, census_stats, on='last_name')
-    result = pd.merge(result, ml_predictions[['last_name', 'race']], on='last_name')
+    # Results keep the chunk's row order
+    return census_stats.assign(preds=ml_predictions["preds"].to_numpy())
 
-    return result
 
 # Process large CSV in chunks
 chunk_size = 10000
 results = []
 
-for chunk in pd.read_csv('large_dataset.csv', chunksize=chunk_size):
+for chunk in pd.read_csv("large_dataset.csv", chunksize=chunk_size):
     chunk_result = process_census_batch(chunk)
     results.append(chunk_result)
     print(f"Processed {len(chunk)} records")
@@ -158,7 +149,7 @@ missing_census = census_result[census_result["pctwhite"].isna()]
 print(f"Names missing from census: {len(missing_census)}")
 
 # ML predictions work for all names (including those not in census)
-ml_result = pred_census_last_name(df, "last_name", year=2010)
+ml_result = pred_census_last_name(df, "last_name")
 print(f"ML predictions available: {len(ml_result)}")
 ```
 
@@ -166,12 +157,12 @@ print(f"ML predictions available: {len(ml_result)}")
 
 ```python
 # Assess prediction confidence
-ml_predictions = pred_census_last_name(df, "last_name", year=2010)
+ml_predictions = pred_census_last_name(df, "last_name")
 
 # Calculate max probability (confidence indicator)
-ml_predictions["confidence"] = ml_predictions[
-    ["asian", "black", "hispanic", "white"]
-].max(axis=1)
+ml_predictions["confidence"] = ml_predictions["probs"].apply(
+    lambda probs: max(probs.values())
+)
 
 # High confidence predictions (>80%)
 high_confidence = ml_predictions[ml_predictions["confidence"] > 0.8]
@@ -179,8 +170,8 @@ print(f"High confidence predictions: {len(high_confidence)} / {len(ml_prediction
 
 # Review uncertain predictions
 uncertain = ml_predictions[ml_predictions["confidence"] < 0.5]
-print("\\nUncertain predictions:")
-print(uncertain[["last_name", "race", "confidence"]])
+print("\nUncertain predictions:")
+print(uncertain[["last_name", "preds", "confidence"]])
 ```
 
 ## Census vs Florida Models
@@ -189,7 +180,7 @@ When to use census models vs Florida models:
 
 ### Use Census Models When:
 - Academic research requiring census validation
-- Historical analysis (2000 vs 2010 comparison)
+- Historical analysis of census statistics (2000 vs 2010, with `census_ln`)
 - Need to match published census statistics
 - Working with surnames only
 - Analyzing general US population
@@ -207,21 +198,24 @@ from ethnicolr2 import pred_census_last_name, pred_fl_last_name
 census_pred = pred_census_last_name(df, "last_name")
 florida_pred = pred_fl_last_name(df, "last_name")
 
+
+def top_probability(probs):
+    return max(probs.values())
+
+
 # Compare predictions
 comparison = pd.DataFrame(
     {
         "name": df["last_name"],
-        "census_race": census_pred["race"],
-        "florida_race": florida_pred["race"],
-        "census_conf": census_pred[["asian", "black", "hispanic", "white"]].max(axis=1),
-        "florida_conf": florida_pred[["asian", "hispanic", "nh_black", "nh_white"]].max(
-            axis=1
-        ),
+        "census_pred": census_pred["preds"].to_numpy(),
+        "florida_pred": florida_pred["preds"].to_numpy(),
+        "census_conf": census_pred["probs"].apply(top_probability).to_numpy(),
+        "florida_conf": florida_pred["probs"].apply(top_probability).to_numpy(),
     }
 )
 
 # Check agreement
-agreement = (comparison["census_race"] == comparison["florida_race"]).mean()
+agreement = (comparison["census_pred"] == comparison["florida_pred"]).mean()
 print(f"Census vs Florida agreement: {agreement:.2%}")
 ```
 
@@ -232,7 +226,7 @@ print(f"Census vs Florida agreement: {agreement:.2%}")
 census_ln input.csv -l last_name -o census_output.csv -y 2010
 
 # Census LSTM predictions
-pred_census_last_name input.csv -l last_name -o ml_output.csv -y 2010
+pred_census_last_name input.csv -l last_name -o ml_output.csv
 ```
 
 ## Next Steps

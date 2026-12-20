@@ -18,13 +18,13 @@ from ethnicolr2 import census_ln, pred_census_last_name
 # Census statistics (no ML prediction)
 stats = census_ln(df, "last_name", year=2010)
 
-# Census-trained LSTM predictions
-predictions = pred_census_last_name(df, "last_name", year=2010)
+# Census-trained LSTM predictions (one model; no year argument)
+predictions = pred_census_last_name(df, "last_name")
 ```
 
 **Use Cases**:
 - General population analysis
-- Historical comparisons (2000 vs 2010)
+- Historical comparisons of census statistics (2000 vs 2010, with `census_ln`)
 - When you only have last names
 - Academic research requiring census-based validation
 
@@ -32,7 +32,7 @@ predictions = pred_census_last_name(df, "last_name", year=2010)
 
 **Training Data**: Florida voter registration database (early 2017)
 **Input**: Last name only OR first + last name
-**Categories**: 4 main categories (white, black, asian, hispanic)
+**Categories**: the same 5 categories as the census model
 
 ```python
 from ethnicolr2 import pred_fl_last_name, pred_fl_full_name
@@ -71,9 +71,7 @@ Names are processed character by character:
 
 ## Prediction Categories
 
-### Standard 5-Category System
-
-Used by census and some Florida models:
+All three prediction models use the same five categories:
 
 - **nh_white**: Non-Hispanic White
 - **nh_black**: Non-Hispanic Black
@@ -81,28 +79,19 @@ Used by census and some Florida models:
 - **asian**: Asian and Pacific Islander
 - **other**: Other races/ethnicities
 
-### 4-Category Florida System
-
-Used by main Florida models:
-
-- **nh_white**: Non-Hispanic White
-- **nh_black**: Non-Hispanic Black
-- **hispanic**: Hispanic
-- **asian**: Asian
-
 ## Understanding Predictions
 
 ### Probability Scores
 
-Each prediction includes confidence scores:
+Each prediction adds two columns to your data:
 
 ```python
 result = pred_fl_last_name(df, "last_name")
-print(result.columns)
-# ['last_name', 'race', 'asian', 'hispanic', 'nh_black', 'nh_white']
+print(result.columns.tolist())
+# ['last_name', 'probs', 'preds']
 
-# 'race' = category with highest probability
-# Individual columns = probability scores (0-1)
+# 'preds' = category with the highest probability
+# 'probs' = dictionary of the five category probabilities (they sum to 1)
 ```
 
 ### Interpretation Guidelines
@@ -110,18 +99,30 @@ print(result.columns)
 **High Confidence** (>0.8 for top category):
 ```python
 # Very confident prediction
-{"race": "asian", "asian": 0.95, "hispanic": 0.02, "nh_black": 0.01, "nh_white": 0.02}
+{
+    "preds": "asian",
+    "probs": {
+        "asian": 0.95,
+        "hispanic": 0.01,
+        "nh_black": 0.01,
+        "nh_white": 0.02,
+        "other": 0.01,
+    },
+}
 ```
 
 **Medium Confidence** (0.5-0.8):
 ```python
 # Moderately confident
 {
-    "race": "nh_white",
-    "asian": 0.15,
-    "hispanic": 0.10,
-    "nh_black": 0.05,
-    "nh_white": 0.70,
+    "preds": "nh_white",
+    "probs": {
+        "asian": 0.12,
+        "hispanic": 0.10,
+        "nh_black": 0.05,
+        "nh_white": 0.70,
+        "other": 0.03,
+    },
 }
 ```
 
@@ -129,11 +130,14 @@ print(result.columns)
 ```python
 # Uncertain prediction - use with caution
 {
-    "race": "hispanic",
-    "asian": 0.25,
-    "hispanic": 0.40,
-    "nh_black": 0.20,
-    "nh_white": 0.15,
+    "preds": "hispanic",
+    "probs": {
+        "asian": 0.22,
+        "hispanic": 0.40,
+        "nh_black": 0.20,
+        "nh_white": 0.15,
+        "other": 0.03,
+    },
 }
 ```
 
