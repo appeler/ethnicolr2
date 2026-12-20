@@ -4,6 +4,14 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Fixed
+
+- Predicting one name works on Apple Silicon under torch 2.16, which
+  fails CPU LSTMs on a batch of one with "could not create a primitive"
+  ([pytorch#210121](https://github.com/pytorch/pytorch/issues/210121)).
+  The LSTM runs on torch's native kernel, as under torch 2.15. The torch
+  pin stays at 2.15.0; this keeps a later move to 2.16 safe.
+
 ### Changed
 
 - Keep scikit-learn at 1.9.0 to match the immutable published vectorizers;
