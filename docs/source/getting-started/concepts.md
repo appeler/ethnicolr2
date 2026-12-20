@@ -101,7 +101,13 @@ print(result.columns.tolist())
 # Very confident prediction
 {
     "preds": "asian",
-    "probs": {"asian": 0.95, "hispanic": 0.01, "nh_black": 0.01, "nh_white": 0.02, "other": 0.01},
+    "probs": {
+        "asian": 0.95,
+        "hispanic": 0.01,
+        "nh_black": 0.01,
+        "nh_white": 0.02,
+        "other": 0.01,
+    },
 }
 ```
 
@@ -110,7 +116,13 @@ print(result.columns.tolist())
 # Moderately confident
 {
     "preds": "nh_white",
-    "probs": {"asian": 0.12, "hispanic": 0.10, "nh_black": 0.05, "nh_white": 0.70, "other": 0.03},
+    "probs": {
+        "asian": 0.12,
+        "hispanic": 0.10,
+        "nh_black": 0.05,
+        "nh_white": 0.70,
+        "other": 0.03,
+    },
 }
 ```
 
@@ -119,7 +131,13 @@ print(result.columns.tolist())
 # Uncertain prediction - use with caution
 {
     "preds": "hispanic",
-    "probs": {"asian": 0.22, "hispanic": 0.40, "nh_black": 0.20, "nh_white": 0.15, "other": 0.03},
+    "probs": {
+        "asian": 0.22,
+        "hispanic": 0.40,
+        "nh_black": 0.20,
+        "nh_white": 0.15,
+        "other": 0.03,
+    },
 }
 ```
 
