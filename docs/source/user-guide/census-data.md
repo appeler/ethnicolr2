@@ -204,13 +204,15 @@ def top_probability(probs):
 
 
 # Compare predictions
-comparison = pd.DataFrame({
-    "name": df["last_name"],
-    "census_pred": census_pred["preds"].to_numpy(),
-    "florida_pred": florida_pred["preds"].to_numpy(),
-    "census_conf": census_pred["probs"].apply(top_probability).to_numpy(),
-    "florida_conf": florida_pred["probs"].apply(top_probability).to_numpy(),
-})
+comparison = pd.DataFrame(
+    {
+        "name": df["last_name"],
+        "census_pred": census_pred["preds"].to_numpy(),
+        "florida_pred": florida_pred["preds"].to_numpy(),
+        "census_conf": census_pred["probs"].apply(top_probability).to_numpy(),
+        "florida_conf": florida_pred["probs"].apply(top_probability).to_numpy(),
+    }
+)
 
 # Check agreement
 agreement = (comparison["census_pred"] == comparison["florida_pred"]).mean()
