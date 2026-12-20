@@ -1,7 +1,28 @@
 from __future__ import annotations
 
+from collections.abc import Iterator
+from contextlib import contextmanager
+
 import torch
 import torch.nn as nn
+
+
+@contextmanager
+def _native_lstm_kernel() -> Iterator[None]:
+    """Run an LSTM on torch's native CPU kernel instead of oneDNN.
+
+    torch 2.16 on Apple Silicon sends CPU LSTMs through oneDNN, which fails on
+    a batch of one with gradients off ("could not create a primitive"):
+    https://github.com/pytorch/pytorch/issues/210121. The native kernel is what
+    torch 2.15 used on these machines. torch.backends.mkldnn.flags() is avoided
+    because it also resets oneDNN's TF32 setting and warns on every call.
+    """
+    enabled = torch.backends.mkldnn.enabled
+    torch.backends.mkldnn.enabled = False
+    try:
+        yield
+    finally:
+        torch.backends.mkldnn.enabled = enabled
 
 
 class LSTM(nn.Module):
@@ -60,7 +81,8 @@ class LSTM(nn.Module):
         c0 = torch.zeros(self.num_layers, embedded.size(0), self.hidden_size).to(
             input.device
         )
-        out, _ = self.lstm(embedded, (h0, c0))
+        with _native_lstm_kernel():
+            out, _ = self.lstm(embedded, (h0, c0))
         out = out[:, -1, :]
         out = self.fc(out)
         out = self.softmax(out)
