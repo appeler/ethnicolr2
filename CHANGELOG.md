@@ -4,6 +4,27 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-19
+
+### Changed
+
+- Keep scikit-learn at 1.9.0 to match the immutable published vectorizers;
+  routine dependency updates now leave this model compatibility pin intact.
+- Put `ethnicolr2` in maintenance mode and direct new models and features to
+  `ethnicolr`.
+- Requires Python 3.13 or later; 0.3.3 supported 3.11. Python 3.11 and 3.12
+  users should stay on 0.3.3.
+- Raises dependency floors (click 8.4.2, pandas 2.2.3, huggingface-hub
+  1.27.0, pyarrow 18.0.0) and moves the pins to torch 2.15.0, joblib 1.6.0
+  and tqdm 4.70.1.
+- Every command-line tool reads, predicts and writes through one helper, and
+  the unused `tqdm.pandas()` registration is gone. Their status messages
+  changed with it: `census_ln` now prints `Writing output to out.csv`
+  (was ``Saving output to file: `out.csv` ``) and, with `--verbose`,
+  `Predictions saved to: out.csv` (was `Results saved to: out.csv`). The
+  CSV output is unchanged.
+- Gaurav Sood's email address is no longer in the author metadata.
+
 ### Fixed
 
 - Predicting one name works on Apple Silicon under torch 2.16, which
@@ -25,14 +46,6 @@ All notable changes to this project will be documented in this file.
   `pred_fl_full_name(df, "last", "first")` also lands here: the second
   argument is `full_name_col`, so it scored the last name alone as a full
   name. Name the arguments: `lname_col="last", fname_col="first"`.
-
-### Changed
-
-- Keep scikit-learn at 1.9.0 to match the immutable published vectorizers;
-  routine dependency updates now leave this model compatibility pin intact.
-
-- Put `ethnicolr2` in maintenance mode and direct new models and features to
-  `ethnicolr`.
 
 ## [0.3.3] - 2026-08-17
 
