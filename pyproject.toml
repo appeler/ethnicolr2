@@ -32,9 +32,9 @@ requires-python = ">=3.13"
 dependencies = [
     "click>=8.4.2",
     "pandas>=2.2.3",
-    "torch==2.15.0",
+    "torch==2.16.0",
     "joblib==1.6.0",
-    "tqdm==4.70.1",
+    "tqdm==4.70.2",
     # The immutable published vectorizers were serialized with this version.
     "scikit-learn==1.9.0",
     "huggingface-hub>=1.27.0",
