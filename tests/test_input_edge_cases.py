@@ -202,7 +202,7 @@ class TestBoundaryValueConditions(unittest.TestCase):
             result = ethnicolr2.pred_fl_last_name(empty_df, "last")
             # If it works, verify structure is correct
             self.assertIn("preds", result.columns)
-        except (ValueError, KeyError):
+        except ValueError, KeyError:
             # Also acceptable to fail on empty names
             pass
 
@@ -219,7 +219,7 @@ class TestBoundaryValueConditions(unittest.TestCase):
         try:
             result = ethnicolr2.pred_fl_last_name(whitespace_df, "last")
             self.assertIn("preds", result.columns)
-        except (ValueError, KeyError):
+        except ValueError, KeyError:
             # Acceptable to fail on whitespace-only names
             pass
 
@@ -263,7 +263,7 @@ class TestDataTypeIssues(unittest.TestCase):
         try:
             result = ethnicolr2.pred_fl_last_name(mixed_df, "last")
             self.assertIn("preds", result.columns)
-        except (ValueError, KeyError):
+        except ValueError, KeyError:
             # Acceptable if model can't handle converted types
             pass
 

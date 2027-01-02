@@ -1,8 +1,12 @@
-from collections.abc import Callable
+from typing import TYPE_CHECKING
 
-import pandas as pd
 import torch
 from torch.utils.data import Dataset
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
+
+    import pandas as pd
 
 
 class EthniDataset(Dataset[tuple[str, torch.Tensor]]):

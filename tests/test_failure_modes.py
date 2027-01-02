@@ -294,7 +294,7 @@ class TestInputValidationFailures(unittest.TestCase):
         try:
             EthnicolrModelClass.test_and_norm_df(df, None)  # type: ignore[arg-type]
             # If it doesn't raise, that's fine too
-        except (TypeError, ValueError):
+        except TypeError, ValueError:
             # Expected behavior for None input
             pass
 

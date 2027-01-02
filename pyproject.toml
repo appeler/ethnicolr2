@@ -19,7 +19,6 @@ classifiers = [
     "Intended Audience :: Science/Research",
     "Intended Audience :: Developers",
     "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.13",
     "Programming Language :: Python :: 3.14",
     "Topic :: Scientific/Engineering :: Information Analysis",
     "Topic :: Scientific/Engineering :: Artificial Intelligence",
@@ -28,17 +27,17 @@ classifiers = [
     "Operating System :: OS Independent",
 ]
 keywords = ["race", "ethnicity", "names", "demographics", "machine-learning", "census", "pytorch", "lstm"]
-requires-python = ">=3.13"
+requires-python = ">=3.14"
 dependencies = [
     "click>=8.4.2",
-    "pandas>=2.2.3",
+    "pandas>=2.3.3",
     "torch==2.15.0",
     "joblib==1.6.0",
     "tqdm==4.70.1",
     # The immutable published vectorizers were serialized with this version.
     "scikit-learn==1.9.0",
     "huggingface-hub>=1.27.0",
-    "pyarrow>=18.0.0",
+    "pyarrow>=22.0.0",
 ]
 
 [project.urls]
@@ -87,7 +86,7 @@ source = ["src/ethnicolr2"]
 
 [tool.ruff]
 line-length = 88
-target-version = "py313"
+target-version = "py314"
 exclude = [
     ".git",
     "__pycache__",
@@ -130,7 +129,7 @@ reportUnknownMemberType = false  # For external libraries without stubs
 reportUnknownVariableType = false  # For pandas/torch operations
 reportUnknownParameterType = false  # For external library parameters
 reportUnknownArgumentType = false  # For external library arguments
-pythonVersion = "3.13"
+pythonVersion = "3.14"
 pythonPlatform = "All"
 
 # Docstring linting configuration

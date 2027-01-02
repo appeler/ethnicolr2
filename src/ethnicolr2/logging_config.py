@@ -5,10 +5,12 @@ import logging
 import os
 import sys
 import time
-from collections.abc import Callable
 from pathlib import Path
-from types import TracebackType
-from typing import Any
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
+    from types import TracebackType
 
 
 class StructuredFormatter(logging.Formatter):
@@ -185,7 +187,7 @@ class PerformanceTracker:
         self.start_time: float | None = None
         self.metadata: dict[str, Any] = kwargs
 
-    def __enter__(self) -> "PerformanceTracker":
+    def __enter__(self) -> PerformanceTracker:
         self.start_time = time.perf_counter()
         self.logger.debug(
             f"Started {self.operation}",
