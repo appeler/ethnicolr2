@@ -52,6 +52,8 @@ dependencies = [
 dev = ["ruff>=0.7.0", "pre-commit>=3.0.0", "pydoclint", "pyright", "pandas-stubs", "types-tqdm"]
 test = ["coverage", "pytest", "pytest-cov>=6", "numpy>=1.25.2"]
 docs = [
+    "py-canon @ git+https://github.com/gojiplus/py-canon@v1",
+    "sphinx-copybutton",
     "sphinx",
     "furo",
     "sphinx-autodoc-typehints",
