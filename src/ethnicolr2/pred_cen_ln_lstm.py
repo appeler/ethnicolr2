@@ -9,7 +9,7 @@ import click
 if TYPE_CHECKING:
     import pandas as pd
 else:
-    import pandas as pd
+    pass
 
 from .cli_utils import (
     common_options,

@@ -83,7 +83,7 @@ class TestCLIFileSystemErrors(unittest.TestCase):
             # Should fail gracefully
             self.assertNotEqual(result.exit_code, 0)
 
-        except (OSError, PermissionError):
+        except OSError, PermissionError:
             # Skip test if we can't change permissions (e.g., on Windows)
             self.skipTest("Cannot test permission denied on this system")
         finally:
@@ -118,7 +118,7 @@ class TestCLIFileSystemErrors(unittest.TestCase):
             # Should fail gracefully
             self.assertNotEqual(result.exit_code, 0)
 
-        except (OSError, PermissionError):
+        except OSError, PermissionError:
             self.skipTest("Cannot test permission denied on this system")
         finally:
             try:

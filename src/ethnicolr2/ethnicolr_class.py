@@ -17,7 +17,7 @@ from tqdm import tqdm
 if TYPE_CHECKING:
     import pandas as pd
 else:
-    import pandas as pd
+    pass
 
 from ._resources import resolve_model
 from .dataset import EthniDataset
